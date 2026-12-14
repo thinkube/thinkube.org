@@ -351,6 +351,11 @@
           "type": "boolean",
           "default": false,
           "description": "The server answers the Anthropic Messages API at <api_path>/messages; the gateway forwards Anthropic requests to it instead of translating them."
+        },
+        "gpu_memory_share": {
+          "type": "boolean",
+          "default": false,
+          "description": "The server takes the share of each GPU's memory the gateway sets in VLLM_GPU_MEMORY_UTILIZATION, as vLLM does, whatever its model needs; the gateway asks the Scheduler for that share."
         }
       },
       "additionalProperties": false
