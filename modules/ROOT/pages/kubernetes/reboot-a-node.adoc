@@ -1,0 +1,28 @@
+= Reboot a node
+:page-type: how-to
+
+_How to reboot one machine of the cluster: what moves first, what stops until the machine is back, and what is checked after._
+
+.TL;DR
+In a Thinkube IDE terminal on another node, run `tk_reboot_node <node> --dry-run` to see the plan, then `tk_reboot_node <node>` to reboot. It asks once, naming the node and what stops. Type the node's name to go on.
+
+== What the script does
+
+`tk_reboot_node` is in the `scripts` folder of the `thinkube` repository.
+
+. It lists the workloads whose pods all run on the node, in three groups:
+** Moved first: they can run on another node.
+** Unavailable until the node is back: their data is on the node's own disk (a `rawfile` volume), a node selector keeps them there, or they use a GPU. Where GPU work runs is Thinkube Control's decision, so the script does not move it.
+** Still serving: they have ready pods on other nodes.
++
+It also lists the running pods of Jobs and Argo Workflows on the node. They stop with the reboot. A Forge training on the node is one of them.
+. It asks once. For the control plane it asks a second time: the API server, PostgreSQL and Thinkube Control stop until it is back.
+. It cordons the node (no new pods start on it) and restarts the movable workloads, so they start on other nodes.
+. It reboots the machine and waits until the node reports a new boot and is Ready.
+. It waits until the node's storage drivers are registered, then waits two more minutes. A pod still in phase `Unknown` then is force-deleted, and its controller starts it again. A pod whose volume was mounted before the `rawfile` driver registered is never retried, and a normal delete of it does not finish.
+. It uncordons the node and waits until every listed workload is ready. It stops with an error naming each one that is not.
+
+== Limits
+
+* The script stops when it runs in a pod on the node it would reboot: the reboot would stop it halfway, with the node cordoned. The Thinkube IDE runs on the control plane, so the script cannot reboot the control plane from the IDE.
+* External access passes through one Tailscale proxy, one Envoy proxy and one DNS server. When one of them is on the node, the script moves it if it can, and access from outside the cluster is cut while it starts again on another node. The DNS server is kept on the control plane and stops with it.

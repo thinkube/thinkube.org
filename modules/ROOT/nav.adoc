@@ -44,6 +44,7 @@
 ** xref:control:notebooks.adoc[Notebook execution over MCP]
 ** xref:control:news-and-fixes.adoc[News and fixes]
 ** xref:kubernetes/what-the-install-changes.adoc[What the install changes on your machines]
+** xref:kubernetes/reboot-a-node.adoc[Reboot a node]
 ** xref:reference/agentic-clients.adoc[Agentic clients in Thinkube IDE]
 * Catalogues
 ** xref:reference/templates.adoc[Templates catalog]
