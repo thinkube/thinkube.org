@@ -356,6 +356,12 @@
           "type": "boolean",
           "default": false,
           "description": "The server takes the share of each GPU's memory the gateway sets in VLLM_GPU_MEMORY_UTILIZATION, as vLLM does, whatever its model needs; the gateway asks the Scheduler for that share."
+        },
+        "host_cache_gib": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "GiB of host memory the server keeps besides its model, such as a cache of prompt states; the gateway adds it to the memory limit of the model's pod. The server must be started with the same limit."
         }
       },
       "additionalProperties": false

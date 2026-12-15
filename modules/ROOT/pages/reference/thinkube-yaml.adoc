@@ -77,6 +77,7 @@ spec:
       - string              # A CUDA compute capability, e.g. "12.1"
     anthropic_messages: boolean  # The server answers the Anthropic Messages API (default false)
     gpu_memory_share: boolean    # The server takes the GPU memory share the gateway sets (default false)
+    host_cache_gib: integer      # Host memory the server keeps besides its model, in GiB (default 0)
 
   containers:               # The containers the platform builds and runs
     - name: string          # Container identifier
@@ -239,6 +240,7 @@ Optional. It makes the component a backend type of the LLM Gateway. The gateway 
 | `gpu_compute_capabilities` | list | Optional. The CUDA compute capabilities the server runs on, written `major.minor`, such as `12.1` for a DGX Spark. The gateway loads models only on nodes whose GPUs have one of them. Without it, the server runs on any GPU.
 | `anthropic_messages` | boolean | Default `false`. The server answers the Anthropic Messages API at `<api_path>/messages`. The gateway then forwards Anthropic requests to it with only the model name changed. Otherwise it translates them to OpenAI chat completions.
 | `gpu_memory_share` | boolean | Default `false`. The server takes the share of each GPU's memory that the gateway sets in `VLLM_GPU_MEMORY_UTILIZATION`, as vLLM does, whatever its model needs. The gateway then asks the Scheduler for that share, not for the model's estimated memory, so that no other work is placed on memory the server is about to take.
+| `host_cache_gib` | integer | Default `0`. GiB of host memory the server keeps besides its model, such as llama-server's cache of prompt states (`--cache-ram`). The gateway adds it to the memory limit of the model's pod; on a node whose GPU shares the system's memory, it also counts it in the memory the load takes. The server must be started with the same limit.
 |===
 
 == spec.containers
